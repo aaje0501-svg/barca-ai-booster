@@ -20,7 +20,7 @@ jobs:
       - name: Extract PSP ZIP
         run: |
           mkdir -p source
-          ZIP="./barca-psp-lite-3d (1).zip"
+          ZIP="./barça-psp-lite-3d (1).zip""
           if [ ! -f "$ZIP" ]; then
             echo "ZIP PSP tidak ditemukan"
             exit 1
