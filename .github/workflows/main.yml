@@ -36,7 +36,18 @@ jobs:
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
-
+      - name: Create debug keystore
+        run: |
+          mkdir -p source
+          keytool -genkeypair -v \
+            -keystore source/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
