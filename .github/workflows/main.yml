@@ -1,5 +1,4 @@
-
-name: Build Barca AI Booster APK
+name: Build Barca PSP Lite 3D APK
 
 on:
   workflow_dispatch:
@@ -18,36 +17,25 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract ZIP
+      - name: Extract PSP ZIP
         run: |
           mkdir -p source
           ZIP="./barca-psp-lite-3d (1).zip"
-          if [ -z "$ZIP" ]; then
-            echo "ZIP tidak ditemukan"
+          if [ ! -f "$ZIP" ]; then
+            echo "ZIP PSP tidak ditemukan"
             exit 1
           fi
           unzip -o "$ZIP" -d source
 
-      - name: Find project
+      - name: Find Android project
         run: |
           FILE=$(find source -type f -name gradlew | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "File gradlew tidak ditemukan dalam ZIP"
+            echo "gradlew tidak ditemukan dalam ZIP"
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
-      - name: Create debug keystore
-        run: |
-          mkdir -p source
-          keytool -genkeypair -v \
-            -keystore source/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
@@ -57,6 +45,6 @@ jobs:
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: Barca-AI-Booster-APK
+          name: Barca-PSP-Lite-3D-APK
           path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
