@@ -1,0 +1,50 @@
+
+name: Build Barca AI Booster APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+      - ".github/workflows/main.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p build-source
+          unzip -o "barca-booster-3d(1).zip" -d build-source
+
+      - name: Find Android project
+        run: |
+          GRADLE_FILE=$(find build-source -type f -name gradlew | head -n 1)
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "File gradlew tidak ditemukan"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$GRADLE_FILE")" >> $GITHUB_ENV
+
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Barca-AI-Booster-APK
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
