@@ -21,12 +21,20 @@ jobs:
       - name: Extract ZIP
         run: |
           mkdir -p source
-          unzip -o 'barca-booster-3d(1).zip' -d source
+          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "ZIP tidak ditemukan"
+            exit 1
+          fi
+          unzip -o "$ZIP" -d source
 
       - name: Find project
         run: |
-          FILE=$(find source -name gradlew -type f | head -n 1)
-          test -n "$FILE" || { echo "gradlew tidak ditemukan"; exit 1; }
+          FILE=$(find source -type f -name gradlew | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "File gradlew tidak ditemukan dalam ZIP"
+            exit 1
+          fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
 
       - name: Build APK
@@ -38,5 +46,6 @@ jobs:
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
-          name: Barca-AI-Booster
+          name: Barca-AI-Booster-APK
           path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
