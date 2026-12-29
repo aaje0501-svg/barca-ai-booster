@@ -1,4 +1,5 @@
-name: Build Barca PSP Lite 3D APK
+
+name: Build Barca Sound Booster APK
 
 on:
   workflow_dispatch:
@@ -6,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,15 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Show ZIP files
-        run: |
-          ls -lah
-          test -f "./barça-psp-lite-3d (1).zip"
-
-      - name: Extract PSP ZIP
+      - name: Extract Sound Booster ZIP
         run: |
           mkdir -p source
-          unzip -o "./barça-psp-lite-3d (1).zip" -d source
+          ZIP=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "ZIP tidak ditemukan"
+            exit 1
+          fi
+          echo "ZIP ditemukan: $ZIP"
+          unzip -o "$ZIP" -d source
 
       - name: Find Android project
         run: |
@@ -34,17 +37,7 @@ jobs:
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
-      - name: Generate debug keystore
-        run: |
-          keytool -genkeypair -v \
-            -keystore source/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
@@ -54,6 +47,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Barca-PSP-Lite-3D-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          name: Barca-Sound-Booster-APK
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
