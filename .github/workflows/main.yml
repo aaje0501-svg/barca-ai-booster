@@ -1,65 +1,42 @@
-
-name: Build Barca YouTube 3D Voice APK
+name: Build Barca AI Sound 3D APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'barça-ai-sound-3d.zip'
+      - '.github/workflows/main.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
-      - name: Extract YouTube ZIP
+      - name: Extract Android project
         run: |
-          mkdir -p source
-          ZIP=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "ZIP tidak ditemukan"
-            exit 1
-          fi
-          echo "ZIP ditemukan: $ZIP"
-          unzip -o "$ZIP" -d source
+          unzip -o "barça-ai-sound-3d.zip" -d project
+          ls -la project
 
-      - name: Find Android project
-        run: |
-          FILE=$(find source -type f -name gradlew | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "gradlew tidak ditemukan. ZIP bukan proyek Android Gradle lengkap."
-            exit 1
-          fi
-          echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
-
-      - name: Generate debug keystore
-        run: |
-          mkdir -p source
-          keytool -genkeypair -v \
-            -keystore source/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
+        working-directory: project
         run: |
-          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Barca-YouTube-3D-Voice-APK
-          path: source/**/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: Barca-AI-Sound-3D-APK
+          path: project/**/build/outputs/apk/debug/*.apk
