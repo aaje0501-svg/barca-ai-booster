@@ -1,5 +1,5 @@
 
-name: Build Barca Sound Booster APK
+name: Build Barca YouTube 3D Voice APK
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract Sound Booster ZIP
+      - name: Extract YouTube ZIP
         run: |
           mkdir -p source
           ZIP=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
@@ -33,12 +33,14 @@ jobs:
         run: |
           FILE=$(find source -type f -name gradlew | head -n 1)
           if [ -z "$FILE" ]; then
-            echo "gradlew tidak ditemukan. ZIP mungkin bukan proyek Android Gradle."
+            echo "gradlew tidak ditemukan. ZIP bukan proyek Android Gradle lengkap."
             exit 1
           fi
           echo "PROJECT_DIR=$(dirname "$FILE")" >> "$GITHUB_ENV"
+
       - name: Generate debug keystore
         run: |
+          mkdir -p source
           keytool -genkeypair -v \
             -keystore source/debug.keystore \
             -storepass android \
@@ -48,6 +50,7 @@ jobs:
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000
+
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
@@ -57,6 +60,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Barca-Sound-Booster-APK
+          name: Barca-YouTube-3D-Voice-APK
           path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
